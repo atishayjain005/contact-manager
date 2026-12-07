@@ -1,62 +1,43 @@
-import React from "react";
-import { Box, Typography, TextField, Button } from "@mui/material";
+import React, { useRef, useState } from 'react';
+import { Box, Typography, TextField, Button } from '@mui/material';
+import { addContact } from '../../contactStorage';
 
 export default function Body() {
-
-    const handleOnAdd =()=>{
-        let inputObj=[];
-        let inputElem = document.getElementById("input");
-        let inputValue = localStorage.getItem("inputValue")
-        if(inputValue==null){
-            inputObj=[];
-        }else{
-            inputObj = JSON.parse(inputValue)
-        }
-
-        inputObj.push(inputElem.value);
-        if (inputElem.value.length<=2){
-        console.log("kdjdk")
-        }else{
-          
-            localStorage.setItem("inputValue", JSON.stringify(inputObj))
-            inputElem.value=""
-            window.location.reload();
-        }
-
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const input = useRef(null);
+  const submit = event => {
+    event.preventDefault();
+    setMessage('');
+    const trimmed = name.trim();
+    if (trimmed.length < 3) {
+      setError('Enter at least 3 characters.');
+      input.current.focus();
+      return;
     }
-
+    try {
+      addContact(trimmed);
+      setName('');
+      setError('');
+      setMessage(`${trimmed} was added.`);
+      input.current.focus();
+    } catch {
+      setError('Could not save. Check browser storage access and saved data, then try again.');
+    }
+  };
   return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "left",
-        height:"100%"
-      }}
-    >
-      <Box
-      sx={{textAlign:"left",ml:{sm : 5}}}
-      >
-        <Typography variant="h1" sx={{}}>Add User</Typography>
-        <Box  sx={{
-        display: "flex",
-        flexDirection: "row",
-        justifyContent: "center",
-        alignItems: "left",
-        width:"fit-content",
-        mt:{sm:4}
-      }}>
-          <TextField
-            id="input"
-            label="Username"
-            type="search"
-            variant="standard"
-            sx={{width:{sm:500},mr:{sm:2}}}
-          />
-          <Button variant="outlined" onClick={handleOnAdd} >Add</Button>
-        </Box>
+    <Box sx={{ textAlign: 'left' }}>
+      <Typography variant="h3" component="h1">Add User</Typography>
+      <Typography sx={{ mt: 2 }}>Names are saved only in this browser.</Typography>
+      <Box component="form" onSubmit={submit} noValidate sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, mt: 3 }}>
+        <TextField id="username" label="Username" value={name} inputRef={input}
+          onChange={event => { setName(event.target.value); setError(''); setMessage(''); }}
+          error={Boolean(error)} helperText={error || 'Use at least 3 characters.'}
+          variant="outlined" autoComplete="off" sx={{ flex: 1, minWidth: 0 }} />
+        <Button type="submit" variant="outlined">Add</Button>
       </Box>
+      <p role="status">{message}</p>
     </Box>
   );
 }
