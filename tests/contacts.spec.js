@@ -31,7 +31,22 @@ test('Enter validates whitespace and saves a trimmed name with focus retained', 
   await expect(input).toBeFocused();
   await input.fill('  Keyboard User  ');
   await input.press('Enter');
-  await expect(page.getByRole('status')).toHaveText('Keyboard User was added.');
+  await expect(page.getByRole('status').filter({hasText:'Keyboard User'})).toHaveText('Keyboard User was added.');
   await expect(input).toBeFocused();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('inputValue')))).toEqual(['Keyboard User']);
+});
+test('clear supports cancellation and removes only contact data', async ({page}) => {
+  await page.goto('/');
+  await page.evaluate(() => { localStorage.setItem('inputValue', '["Keep until confirmed"]'); localStorage.setItem('other-app', 'preserve'); });
+  await page.reload();
+  await page.getByRole('button', {name:'Clear Data', exact:true}).click();
+  await expect(page.getByRole('button', {name:'Cancel',exact:true})).toBeFocused();
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => localStorage.getItem('inputValue'))).toContain('Keep until confirmed');
+  await page.getByRole('button', {name:'Clear Data', exact:true}).click();
+  await page.getByRole('button', {name:'Clear saved users', exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', {name:'Clear Data', exact:true})).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem('inputValue'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('other-app'))).toBe('preserve');
 });
