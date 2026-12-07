@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
+import { readContacts, clearContacts, STORAGE_KEY } from "../../contactStorage";
 import Body from "../body/Body";
 import {
   Drawer,
-  List,
   Toolbar,
   ListItem,
-  ListItemIcon,
   ListItemText,
   Divider,
   Box,
@@ -27,28 +26,29 @@ import { Link } from "react-router-dom";
 const drawerWidth = 240;
 
 export default function Sidebar(props) {
-  const { window } = props;
+  const { window: windowProvider } = props;
 
-  let inputObj = [];
-  let inputValue = localStorage.getItem("inputValue");
-  function fresh() {
-    if (inputValue == null) {
-      inputObj = [];
-    } else {
-      inputObj = JSON.parse(inputValue);
-    }
-  }
-  fresh();
+  const [inputObj, setInputObj] = useState([]);
+  const [storageError, setStorageError] = useState('');
   useEffect(() => {
-    fresh();
-  }, [inputValue]);
+    const refresh = () => {
+      try { setInputObj(readContacts()); setStorageError(''); }
+      catch { setStorageError('Unable to read saved users. Existing data was not changed. Check browser storage access or restore a backup.'); }
+    };
+    const onStorage = event => { if (event.key === STORAGE_KEY || event.key === null) refresh(); };
+    refresh();
+    window.addEventListener('contacts-updated', refresh);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('contacts-updated', refresh);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
 
   const clear = () => {
-    localStorage.clear();
-    window.location.reload();
+    try { clearContacts(); }
+    catch { setStorageError('Unable to clear saved users. Your data was not changed.'); }
   };
-
-  console.log(inputObj);
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -66,7 +66,7 @@ export default function Sidebar(props) {
       <Divider />
 
       {inputObj.map((element, index) => (
-        <Accordion>
+        <Accordion key={index}>
           <AccordionSummary
             expandIcon={<ExpandMoreIcon />}
             aria-controls="panel1a-content"
@@ -82,14 +82,14 @@ export default function Sidebar(props) {
               <Button  variant="contained">Add relation</Button>
             </Link>
           </AccordionDetails>
-          {console.log(inputObj)}
+
         </Accordion>
       ))}
     </div>
   );
 
   const container =
-    window !== undefined ? () => window().document.body : undefined;
+    windowProvider !== undefined ? () => windowProvider().document.body : undefined;
 
   return (
     <Box sx={{ display: "flex", flexBasis: "100%", height: "100%" }}>
@@ -141,6 +141,7 @@ export default function Sidebar(props) {
           width: "100%",
         }}
       >
+        {storageError && <p role="alert">{storageError}</p>}
         <Routes>
           <Route path="/" element={<Body />} />
           <Route path="/relation" element={<Relation />} />
