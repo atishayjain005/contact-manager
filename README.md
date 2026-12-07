@@ -1,70 +1,41 @@
-# Getting Started with Create React App
+# Contact manager
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React 17 / Material UI prototype for adding and listing names in browser storage. Names update immediately, persist across reloads, and can be cleared with confirmation. Keyboard entry and responsive navigation are supported.
 
-## Available Scripts
+**Prototype limitation:** Add Relation currently adds a name to the same list; it does not save a relationship. The interface discloses this. The data model needs a separately scoped follow-up before this is a complete relationship manager.
 
-In the project directory, you can run:
+## Run locally
 
-### `npm start`
+Use Node 22 and npm. No account, backend or API key is required.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```sh
+npm ci
+NODE_OPTIONS=--openssl-legacy-provider npm start
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+Webpack 4 needs the OpenSSL compatibility flag on Node 22. This legacy toolchain has unresolved audit findings and must be upgraded before production readiness.
 
-### `npm test`
+## Verify
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```sh
+npm run test:unit
+npm run build:legacy
+npx playwright install chromium
+npm run test:browser
+```
 
-### `npm run build`
+Browser tests use Python 3 to serve the production build at localhost:4187. Build runs CRA's ESLint integration. No separate TypeScript checker is configured. GitHub Actions runs the same unit/build/browser checks on Ubuntu 24.04.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Storage and recovery
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Names stay on the current browser origin under `inputValue` as a JSON array of strings. Existing data uses the same format. Other open tabs refresh after changes; near-simultaneous writes are not transactional. Do not use the prototype to store sensitive contact data.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Malformed/unreadable data produces an error rather than being silently replaced. Failed writes keep the typed name. Back up the original `inputValue` through browser storage tools before attempting repairs. Restore a valid array of strings or deliberately use Clear Data to discard it. Clear Data removes only this application's key; Cancel/Escape preserves it. Storage permissions and capacity must be restored if writes are blocked.
 
-### `npm run eject`
+## Release status
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+No public deployment is verified. No homepage or GitHub Pages setup was found at inspection. A host needs SPA fallback to `index.html` for `/relation`. Deployment, supported tooling migration, and actual relationship persistence remain backlog items in [Project 27](https://github.com/users/atishayjain005/projects/27). Use existing free infrastructure only.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+`npm audit` on 7 December 2026 reports 221 findings: 20 critical, 62 high, 130 moderate and 9 low. These are dependency-tree findings, not a claim that every item is exploitable in the static bundle. Do not use forced dependency fixes without migration validation.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+See [the improvement register](docs/improvement-log.md) for scope, risks and next work.

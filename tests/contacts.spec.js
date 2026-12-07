@@ -63,9 +63,30 @@ for (const width of [320, 768, 1280]) {
     const user = page.getByRole('button', {name:/1\. A/}).filter({visible:true});
     await user.click();
     await page.getByRole('link', {name:'Add relation',exact:true}).filter({visible:true}).click();
+    if (width === 320) await expect(page.locator('.MuiDrawer-modal')).toBeHidden();
     await expect(page.getByRole('heading', {name:'Add Relation'})).toBeVisible();
     await expect(page.getByRole('note')).toContainText('does not save a relationship');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path:`/tmp/contact-manager-${width}.png`});
   });
 }
+test('another tab refreshes after save and clear', async ({page, context}) => {
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.goto('/');
+  await page.getByLabel('Username').fill('Shared user');
+  await page.getByLabel('Username').press('Enter');
+  await expect(other.getByText('1. Shared user',{exact:true}).filter({visible:true})).toBeVisible();
+  await other.getByRole('button', {name:'Clear Data',exact:true}).click();
+  await other.getByRole('button', {name:'Clear saved users',exact:true}).click();
+  await expect(page.getByText('No users yet. Add a name to get started.').filter({visible:true})).toBeVisible();
+});
+test('write failure preserves the draft and reports no success', async ({page}) => {
+  await page.goto('/');
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Quota exceeded'); }; });
+  await page.getByLabel('Username').fill('Unsaved draft');
+  await page.getByLabel('Username').press('Enter');
+  await expect(page.getByLabel('Username')).toHaveValue('Unsaved draft');
+  await expect(page.getByText(/Could not save/)).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('inputValue'))).toBeNull();
+});

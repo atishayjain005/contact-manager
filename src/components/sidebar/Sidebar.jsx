@@ -125,8 +125,7 @@ export default function Sidebar(props) {
         <DialogTitle id="clear-title">Clear saved users?</DialogTitle>
         <DialogContent>
           <DialogContentText>This removes this app's saved names from this browser. It cannot be undone. Other browser data is preserved.</DialogContentText>
-          <Toolbar />
-        {storageError && <p role="alert">{storageError}</p>}
+          {storageError && <p role="alert">{storageError}</p>}
         </DialogContent>
         <DialogActions>
           <Button autoFocus onClick={() => setConfirmClear(false)}>Cancel</Button>
