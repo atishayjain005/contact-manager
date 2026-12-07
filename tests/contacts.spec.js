@@ -22,3 +22,16 @@ test('corrupt data is reported and remains untouched after attempted save', asyn
   await expect(page.getByText(/Could not save/)).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('inputValue'))).toBe('{broken');
 });
+test('Enter validates whitespace and saves a trimmed name with focus retained', async ({page}) => {
+  await page.goto('/');
+  const input = page.getByLabel('Username');
+  await input.fill('   ');
+  await input.press('Enter');
+  await expect(page.getByText('Enter at least 3 characters.')).toBeVisible();
+  await expect(input).toBeFocused();
+  await input.fill('  Keyboard User  ');
+  await input.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Keyboard User was added.');
+  await expect(input).toBeFocused();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('inputValue')))).toEqual(['Keyboard User']);
+});
