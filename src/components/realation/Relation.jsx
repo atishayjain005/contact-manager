@@ -25,13 +25,14 @@ export default function Relation() {
       <Box
       sx={{textAlign:"left",ml:{sm : 5}}}
       >
-        <Typography variant="h1" sx={{}}>Add Relation</Typography>
+        <Typography variant="h3" component="h1">Add Relation</Typography>
+        <Typography role="note">Prototype: this form currently adds a name to the user list. It does not save a relationship.</Typography>
         <Box  sx={{
         display: "flex",
-        flexDirection: "row",
+        flexDirection: { xs: "column", md: "row" },
         justifyContent: "center",
         alignItems: "left",
-        width:"fit-content",
+        width:"100%",
         mt:{sm:4}
       }}>
           <Typography>
@@ -40,7 +41,7 @@ export default function Relation() {
           <Typography
           sx={{
             display: "flex",
-        flexDirection: "row",
+        flexDirection: { xs: "column", md: "row" },
         justifyContent: "baseline",
         alignItems: "flex-end",
         mx:{sm:2}

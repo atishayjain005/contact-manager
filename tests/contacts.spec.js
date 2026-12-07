@@ -3,14 +3,14 @@ test('legacy names render; saves update without a reload and survive refresh', a
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('inputValue', '["Legacy name"]'));
   await page.reload();
-  await expect(page.getByText('Legacy name', {exact:true}).filter({visible:true})).toBeVisible();
+  await expect(page.getByText('1. Legacy name', {exact:true}).filter({visible:true})).toBeVisible();
   await page.evaluate(() => { window.saveSentinel = true; });
   await page.getByLabel('Username').fill('New name');
   await page.getByRole('button', {name:'Add', exact:true}).click();
-  await expect(page.getByText('New name', {exact:true}).filter({visible:true})).toBeVisible();
+  await expect(page.getByText('2. New name', {exact:true}).filter({visible:true})).toBeVisible();
   expect(await page.evaluate(() => window.saveSentinel)).toBe(true);
   await page.reload();
-  await expect(page.getByText('New name', {exact:true}).filter({visible:true})).toBeVisible();
+  await expect(page.getByText('2. New name', {exact:true}).filter({visible:true})).toBeVisible();
 });
 test('corrupt data is reported and remains untouched after attempted save', async ({page}) => {
   await page.goto('/');
@@ -50,3 +50,22 @@ test('clear supports cancellation and removes only contact data', async ({page})
   expect(await page.evaluate(() => localStorage.getItem('inputValue'))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('other-app'))).toBe('preserve');
 });
+for (const width of [320, 768, 1280]) {
+  test(`layout and user navigation remain usable at ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height:800});
+    await page.goto('/');
+    await page.getByLabel('Username').fill('A'.repeat(100));
+    await page.getByLabel('Username').press('Enter');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const heading = await page.getByRole('heading', {name:'Add User'}).boundingBox();
+    expect(heading.y).toBeGreaterThanOrEqual(56);
+    if (width === 320) await page.getByRole('button', {name:'Open users'}).click();
+    const user = page.getByRole('button', {name:/1\. A/}).filter({visible:true});
+    await user.click();
+    await page.getByRole('link', {name:'Add relation',exact:true}).filter({visible:true}).click();
+    await expect(page.getByRole('heading', {name:'Add Relation'})).toBeVisible();
+    await expect(page.getByRole('note')).toContainText('does not save a relationship');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({path:`/tmp/contact-manager-${width}.png`});
+  });
+}

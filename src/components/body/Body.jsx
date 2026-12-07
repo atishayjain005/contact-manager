@@ -30,11 +30,11 @@ export default function Body() {
     <Box sx={{ textAlign: 'left' }}>
       <Typography variant="h3" component="h1">Add User</Typography>
       <Typography sx={{ mt: 2 }}>Names are saved only in this browser.</Typography>
-      <Box component="form" onSubmit={submit} noValidate sx={{ display: 'flex', gap: 2, mt: 3 }}>
+      <Box component="form" onSubmit={submit} noValidate sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, mt: 3 }}>
         <TextField id="username" label="Username" value={name} inputRef={input}
           onChange={event => { setName(event.target.value); setError(''); setMessage(''); }}
           error={Boolean(error)} helperText={error || 'Use at least 3 characters.'}
-          variant="outlined" autoComplete="off" sx={{ flex: 1 }} />
+          variant="outlined" autoComplete="off" sx={{ flex: 1, minWidth: 0 }} />
         <Button type="submit" variant="outlined">Add</Button>
       </Box>
       <p role="status">{message}</p>

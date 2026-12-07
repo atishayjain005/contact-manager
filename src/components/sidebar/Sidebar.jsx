@@ -4,8 +4,6 @@ import Body from "../body/Body";
 import {
   Drawer,
   Toolbar,
-  ListItem,
-  ListItemText,
   Divider,
   Box,
   CssBaseline,
@@ -59,7 +57,7 @@ export default function Sidebar(props) {
     setMobileOpen(!mobileOpen);
   };
 
-  const drawer = (
+  const drawer = prefix => (
     <div>
       <Toolbar sx={{ backgroundColor: "black" ,justifyContent:"center",}}>
         <Typography variant="h5" color="white" >
@@ -68,22 +66,18 @@ export default function Sidebar(props) {
       </Toolbar>
       <Divider />
 
+      {!inputObj.length && !storageError && <Typography sx={{ p: 2 }}>No users yet. Add a name to get started.</Typography>}
       {inputObj.map((element, index) => (
         <Accordion key={index}>
           <AccordionSummary
             expandIcon={<ExpandMoreIcon />}
-            aria-controls="panel1a-content"
-            id="panel1a-header"
+            aria-controls={`${prefix}-user-${index}-content`}
+            id={`${prefix}-user-${index}-header`}
           >
-            <ListItem sx={{py:{sm:0 },px:{sm:1}}} button key={index}>
-              <ListItemText primary={index + 1} />
-              <Typography>{element}</Typography>
-            </ListItem>
+            <Typography sx={{ overflowWrap: 'anywhere', minWidth: 0 }}>{index + 1}. {element}</Typography>
           </AccordionSummary>
           <AccordionDetails sx={{padding:1}}>
-            <Link to="/relation" style={{ textDecoration: "none" ,display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"cneter"}}>
-              <Button  variant="contained">Add relation</Button>
-            </Link>
+            <Button component={Link} to="/relation" variant="contained" onClick={() => setMobileOpen(false)}>Add relation</Button>
           </AccordionDetails>
 
         </Accordion>
@@ -109,7 +103,8 @@ export default function Sidebar(props) {
         >
           <IconButton
             color="inherit"
-            aria-label="open drawer"
+            aria-label="Open users"
+            aria-expanded={mobileOpen}
             edge="start"
             onClick={handleDrawerToggle}
             sx={{ mr: 2, display: { sm: "none" } }}
@@ -130,7 +125,8 @@ export default function Sidebar(props) {
         <DialogTitle id="clear-title">Clear saved users?</DialogTitle>
         <DialogContent>
           <DialogContentText>This removes this app's saved names from this browser. It cannot be undone. Other browser data is preserved.</DialogContentText>
-          {storageError && <p role="alert">{storageError}</p>}
+          <Toolbar />
+        {storageError && <p role="alert">{storageError}</p>}
         </DialogContent>
         <DialogActions>
           <Button autoFocus onClick={() => setConfirmClear(false)}>Cancel</Button>
@@ -140,10 +136,12 @@ export default function Sidebar(props) {
       <Box
         component="main"
         sx={{
-          p: 3,
-          width: "100%",
+          p: { xs: 2, sm: 3 },
+          flex: 1,
+          minWidth: 0,
         }}
       >
+        <Toolbar />
         {storageError && <p role="alert">{storageError}</p>}
         <p role="status">{clearMessage}</p>
         <Routes>
@@ -154,7 +152,7 @@ export default function Sidebar(props) {
       <Box
         component="nav"
         sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}
-        aria-label="mailbox folders"
+        aria-label="Saved users"
       >
         {/* The implementation can be swapped with js to avoid SEO duplication of links. */}
         <Drawer
@@ -173,7 +171,7 @@ export default function Sidebar(props) {
             },
           }}
         >
-          {drawer}
+          {drawer('mobile')}
         </Drawer>
         <Drawer
           variant="permanent"
@@ -187,7 +185,7 @@ export default function Sidebar(props) {
           open
           anchor="right"
         >
-          {drawer}
+          {drawer('desktop')}
         </Drawer>
       </Box>
     </Box>
